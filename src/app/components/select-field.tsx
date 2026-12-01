@@ -3,11 +3,14 @@ import { cn } from '../utils/cn'
 
 type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   label: string
+  // explicação curta mostrada abaixo do campo
+  hint?: string
   children: ReactNode
 }
 
 export function SelectField({
   label,
+  hint,
   children,
   className,
   ...props
@@ -24,6 +27,9 @@ export function SelectField({
       >
         {children}
       </select>
+      {hint && (
+        <span className="text-[11px] font-normal text-slate-500">{hint}</span>
+      )}
     </label>
   )
 }

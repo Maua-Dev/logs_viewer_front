@@ -66,9 +66,10 @@ export function FiltersBar({
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-3 md:grid-cols-3">
         <SelectField
           label="Ambiente"
+          hint="Conta AWS de onde os logs vêm"
           value={filters.environment}
           onChange={(event) =>
             // projetos e Lambdas mudam de uma conta para outra: recomeça a seleção
@@ -86,6 +87,7 @@ export function FiltersBar({
 
         <SelectField
           label="Projeto"
+          hint="A aplicação (ex: Reservation, Dev Médias)"
           value={filters.projectId}
           disabled={isLoadingProjects}
           onChange={(event) =>
@@ -97,13 +99,14 @@ export function FiltersBar({
           </option>
           {projects.map((project) => (
             <option key={project.projectId} value={project.projectId}>
-              {project.name} ({project.lambdasCount})
+              {project.name} · {project.lambdasCount} Lambdas
             </option>
           ))}
         </SelectField>
 
         <SelectField
-          label="Lambda (módulo)"
+          label="Lambda"
+          hint="Uma rota/módulo do projeto, ou todas juntas"
           value={filters.logGroupName}
           disabled={!filters.projectId || isLoadingLambdas}
           onChange={(event) => update({ logGroupName: event.target.value })}
@@ -120,9 +123,12 @@ export function FiltersBar({
             </optgroup>
           ))}
         </SelectField>
+      </div>
 
+      <div className="grid gap-3 md:grid-cols-3">
         <SelectField
           label="Período"
+          hint="Janela de tempo dos logs"
           value={filters.timeRange.preset}
           onChange={(event) =>
             update({
@@ -143,6 +149,7 @@ export function FiltersBar({
 
         <SelectField
           label="Nível"
+          hint="Filtra por gravidade (erros, avisos…)"
           value={filters.level}
           onChange={(event) =>
             update({ level: event.target.value as LogFilters['level'] })
@@ -156,6 +163,18 @@ export function FiltersBar({
           <option value={LOG_LEVEL.PLATFORM}>
             Plataforma (START/END/REPORT)
           </option>
+        </SelectField>
+
+        <SelectField
+          label="Linhas por página"
+          value={filters.limit}
+          onChange={(event) => update({ limit: Number(event.target.value) })}
+        >
+          {LIMITS.map((limit) => (
+            <option key={limit} value={limit}>
+              {limit}
+            </option>
+          ))}
         </SelectField>
       </div>
 
@@ -212,18 +231,6 @@ export function FiltersBar({
             />
           </div>
         </label>
-
-        <SelectField
-          label="Linhas por página"
-          value={filters.limit}
-          onChange={(event) => update({ limit: Number(event.target.value) })}
-        >
-          {LIMITS.map((limit) => (
-            <option key={limit} value={limit}>
-              {limit}
-            </option>
-          ))}
-        </SelectField>
 
         <label className="flex items-center gap-2 pb-2 text-sm text-slate-300">
           <input
