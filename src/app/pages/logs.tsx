@@ -80,9 +80,7 @@ export function Logs() {
       Object.fromEntries(
         (lambdas.data ?? []).map((item) => [
           item.logGroupName,
-          item.componentRepo
-            ? `${item.module} · ${item.componentRepo}`
-            : item.module
+          { module: item.module, repo: item.componentRepo }
         ])
       ),
     [lambdas.data]

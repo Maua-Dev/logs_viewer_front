@@ -8,7 +8,7 @@ type LogsTableProps = {
   events: LogEvent[]
   // busca por projeto inteiro: mostra de qual Lambda veio cada linha
   showLambda: boolean
-  lambdaLabels: Record<string, string>
+  lambdaLabels: Record<string, { module: string; repo: string | null }>
   isLoading: boolean
   errorMessage: string | null
   hasNextPage: boolean
@@ -78,7 +78,7 @@ export function LogsTable({
               <th className="w-44 px-3 py-2 font-medium">Horário</th>
               <th className="w-28 px-3 py-2 font-medium">Nível</th>
               {showLambda && (
-                <th className="w-52 px-3 py-2 font-medium">Lambda</th>
+                <th className="w-64 px-3 py-2 font-medium">Lambda</th>
               )}
               <th className="w-72 px-3 py-2 font-medium">Request ID</th>
               <th className="px-3 py-2 font-medium">Mensagem</th>
@@ -103,10 +103,27 @@ export function LogsTable({
                     <LevelBadge level={event.level} />
                   </td>
                   {showLambda && (
-                    <td className="truncate px-3 py-2 text-xs text-slate-300">
-                      {(event.logGroupName &&
-                        lambdaLabels[event.logGroupName]) ||
-                        event.logGroupName}
+                    <td
+                      className="break-all px-3 py-2 text-xs"
+                      title={event.logGroupName ?? undefined}
+                    >
+                      {event.logGroupName &&
+                      lambdaLabels[event.logGroupName] ? (
+                        <>
+                          <span className="block font-medium text-slate-100">
+                            {lambdaLabels[event.logGroupName].module}
+                          </span>
+                          {lambdaLabels[event.logGroupName].repo && (
+                            <span className="block text-[11px] text-slate-500">
+                              {lambdaLabels[event.logGroupName].repo}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-slate-300">
+                          {event.logGroupName}
+                        </span>
+                      )}
                     </td>
                   )}
                   <td className="truncate px-3 py-2 font-mono text-xs">
