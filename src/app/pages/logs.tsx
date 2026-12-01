@@ -23,7 +23,7 @@ const INITIAL_FILTERS: LogFilters = {
 function describeError(error: unknown): string {
   const status = (error as AxiosError)?.response?.status
   if (status === 401 || status === 403) {
-    return 'Você não tem permissão para ver os logs. Peça para incluir seu e-mail na lista de acesso (ALLOWED_EMAILS).'
+    return 'Sua sessão não é válida para ver os logs. Saia e entre novamente.'
   }
   if (status === 404) {
     return 'Projeto ou Lambda não encontrados. Atualize a página e escolha novamente.'

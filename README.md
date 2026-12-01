@@ -34,7 +34,7 @@ src
 
 Usa os **usuários do Cognito que já existem** (user pool do Portal Interno), no mesmo fluxo do `portal_interno_front`: botão "Entrar" → Hosted UI do Cognito → volta em `/login?code=...` → troca do code por tokens → ID token no header `Authorization`. Diferenças: usa **PKCE** e um app client **sem secret** (próprio deste projeto, criado pelo CD da API), então nada sensível vai no bundle. Em caso de 401 o token é renovado com o refresh token; sem sucesso, volta para o login.
 
-Quem pode ver os logs é definido pela var `LOGS_VIEWER_ALLOWED_EMAILS` da API (um login válido sem estar na lista recebe 403).
+Qualquer usuário do user pool pode ver os logs (mesma decisão do `devmaua_go`).
 
 ## Variáveis de ambiente
 
