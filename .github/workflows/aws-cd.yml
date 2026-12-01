@@ -2,8 +2,6 @@ name: AWS CD
 on:
   push:
     branches:
-      - dev
-      - homolog
       - prod
   workflow_dispatch:
 
@@ -24,8 +22,8 @@ jobs:
       - name: Determine stage
         run: |
           case "${{ github.ref_name }}" in
-            dev|homolog|prod) ;;
-            *) echo "Invalid branch name!" && exit 1 ;;
+            prod) ;;
+            *) echo "Só a branch prod é deployada" && exit 1 ;;
           esac
           echo "STAGE=${{ github.ref_name }}" >> $GITHUB_ENV
           echo "STACK_NAME=LogsViewerStackFront${{ github.ref_name }}" >> $GITHUB_ENV

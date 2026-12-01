@@ -8,6 +8,7 @@ import {
 } from '@/domain/interfaces/log-repository-interface'
 import { COMPONENT_KIND } from '@/utils/enums/component-kind'
 import { LOG_LEVEL } from '@/utils/enums/log-level'
+import { ENVIRONMENT } from '@/utils/enums/environment'
 
 const RESERVATION_API = '/aws/lambda/create_booking-ReservationStackApi-dev'
 const RESERVATION_ALL = '/aws/lambda/get_all_bookings-ReservationStackApi-dev'
@@ -107,12 +108,25 @@ export class LogRepositoryMock implements LogRepositoryInterface {
     )
   }
 
-  async getProjects(): Promise<Project[]> {
+  // no mock, HML só tem a Lambda get_all_bookings do Reservation
+  async getProjects(environment: ENVIRONMENT): Promise<Project[]> {
+    if (environment === ENVIRONMENT.HML) {
+      return this.projects
+        .filter((project) => project.projectId === 'reservation')
+        .map((project) => new Project({ ...project, lambdasCount: 1 }))
+    }
     return this.projects
   }
 
-  async getProjectLambdas(projectId: string): Promise<LambdaLogGroup[]> {
-    return this.lambdas.filter((item) => item.projectId === projectId)
+  async getProjectLambdas(
+    projectId: string,
+    environment: ENVIRONMENT
+  ): Promise<LambdaLogGroup[]> {
+    return this.lambdas.filter(
+      (item) =>
+        item.projectId === projectId &&
+        (environment !== ENVIRONMENT.HML || item.module === 'get_all_bookings')
+    )
   }
 
   async getLogs(params: GetLogsParams): Promise<LogsPage> {

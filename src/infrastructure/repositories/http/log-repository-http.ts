@@ -8,6 +8,7 @@ import {
 } from '@/domain/interfaces/log-repository-interface'
 import { COMPONENT_KIND } from '@/utils/enums/component-kind'
 import { LOG_LEVEL } from '@/utils/enums/log-level'
+import { ENVIRONMENT } from '@/utils/enums/environment'
 import { api } from '../../http/api'
 
 /* eslint-disable camelcase */
@@ -46,8 +47,10 @@ type LogsResponseDto = {
 /* eslint-enable camelcase */
 
 export class LogRepositoryHttp implements LogRepositoryInterface {
-  async getProjects(): Promise<Project[]> {
-    const { data } = await api.get<{ projects: ProjectDto[] }>('projects')
+  async getProjects(environment: ENVIRONMENT): Promise<Project[]> {
+    const { data } = await api.get<{ projects: ProjectDto[] }>('projects', {
+      params: { environment }
+    })
     return data.projects.map(
       (project) =>
         new Project({
@@ -59,9 +62,13 @@ export class LogRepositoryHttp implements LogRepositoryInterface {
     )
   }
 
-  async getProjectLambdas(projectId: string): Promise<LambdaLogGroup[]> {
+  async getProjectLambdas(
+    projectId: string,
+    environment: ENVIRONMENT
+  ): Promise<LambdaLogGroup[]> {
     const { data } = await api.get<{ lambdas: LambdaLogGroupDto[] }>(
-      `projects/${encodeURIComponent(projectId)}/lambdas`
+      `projects/${encodeURIComponent(projectId)}/lambdas`,
+      { params: { environment } }
     )
     return data.lambdas.map(
       (item) =>
@@ -80,6 +87,7 @@ export class LogRepositoryHttp implements LogRepositoryInterface {
   async getLogs(params: GetLogsParams): Promise<LogsPage> {
     const { data } = await api.get<LogsResponseDto>('logs', {
       params: {
+        environment: params.environment,
         /* eslint-disable camelcase */
         log_group_name: params.logGroupName,
         project_id: params.projectId,

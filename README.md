@@ -2,7 +2,7 @@
 
 **DevWatch** é a interface para **ver os logs das Lambdas da Dev. Community** (CloudWatch), consumindo a [`logs_viewer_api`](https://github.com/Maua-Dev/logs_viewer_api).
 
-1. Escolha o **projeto** (ex: Reservation).
+1. Escolha o **ambiente** (DEV, HML ou PRD; padrão PRD) e o **projeto** (ex: Reservation). Os projetos e Lambdas listados são os do ambiente escolhido.
 2. Escolha a **Lambda** (módulo/rota), agrupadas por repositório (`reservation_api · back`, `reservation_front · front`…) — ou "Todas as Lambdas do projeto".
 3. Filtre por **período** (presets ou datas personalizadas), **nível** (erro, aviso, info, debug, plataforma), **texto / request id** e quantidade de linhas.
 4. A tabela mostra horário, nível, Lambda, request id e mensagem (clique na linha para expandir; clique no request id para seguir uma invocação).
@@ -45,7 +45,7 @@ Nenhuma URL fica no código. O CD injeta no build:
 | `VITE_LOGS_URL` | SSM da `logs_viewer_api` (`/logsviewerstackapi/{stage}/api/url`) |
 | `VITE_USERPOOL_CLIENT_ID` | SSM da `logs_viewer_api` (`/logsviewerstackapi/{stage}/cognito/client_id`) |
 | `VITE_AUTH_DOMAIN` | Var `AUTH_DOMAIN` do GitHub (a mesma do Portal Interno; domínio do Hosted UI, sem `https://`) |
-| `VITE_STAGE` | `dev` / `homolog` / `prod` (CD); `test` = mocks, sem login e sem rede |
+| `VITE_STAGE` | `prod` (CD); `test` = mocks, sem login e sem rede |
 
 ## Rodando localmente
 
@@ -57,14 +57,14 @@ npm run test
 npm run lint
 ```
 
-Para apontar para uma API real, use `VITE_STAGE=dev`, `VITE_LOGS_URL`, `VITE_AUTH_DOMAIN` e `VITE_USERPOOL_CLIENT_ID` (o callback `http://localhost:3000/login` já é aceito pelo app client).
+Para apontar para a API real, use `VITE_STAGE=prod`, `VITE_LOGS_URL`, `VITE_AUTH_DOMAIN` e `VITE_USERPOOL_CLIENT_ID` (o app client de produção só aceita o callback de `https://devwatch.devmaua.com/login`, então o login real só funciona no domínio publicado).
 
 ## Deploy (CD)
 
-Push em `dev`, `homolog` ou `prod`: build, CDK (`LogsViewerStackFront{stage}` = S3 + CloudFront + Route 53), upload e invalidação do cache.
+Uma única branch e um único site: push em **`prod`** → build, CDK (`LogsViewerStackFrontprod` = S3 + CloudFront + certificado ACM por DNS + Route 53 em `devwatch.devmaua.com`), upload e invalidação do cache. Os ambientes DEV e HML são só um filtro na tela: a `logs_viewer_api` lê o CloudWatch das três contas.
 
-- **Secrets (organização):** `AWS_ACCOUNT_ID_DEV|HOML|PROD`, `*_HOSTED_ZONE_ID`, `*_ACM_DEVMAUA_CERTIFICATE_ARN`
-- **Vars:** `AUTH_DOMAIN`, `DOMAIN_NAME` (domínio do front), `*_HOSTED_ZONE_NAME`, `AWS_BUCKET_ASSETS`
-- **Ordem:** faça o deploy da `logs_viewer_api` primeiro (o front falha se o parâmetro SSM ainda não existir). Front e API precisam estar na mesma região.
+- **Environment:** `prod`
+- **Vars do environment:** `AWS_DEPLOY_ROLE_ARN`, `AUTH_DOMAIN` (`auth.devmaua.com`), `DOMAIN_NAME` (`devwatch.devmaua.com`), `HOSTED_ZONE_ID`, `HOSTED_ZONE_NAME` (`devmaua.com`)
+- **Ordem:** faça o deploy da `logs_viewer_api` primeiro (o front falha se os parâmetros SSM ainda não existirem).
 
-O domínio do front (`DOMAIN_NAME`) precisa estar em `LOGS_VIEWER_COGNITO_CALLBACK_URLS` na `logs_viewer_api` (como `https://<domínio>/login`), senão o Hosted UI recusa o redirect. Se o domínio mudar, refaça o deploy da API.
+O domínio do front (`DOMAIN_NAME`) precisa estar em `LOGS_VIEWER_COGNITO_CALLBACK_URLS` na `logs_viewer_api` (como `https://<domínio>/login`), senão o Hosted UI recusa o redirect.

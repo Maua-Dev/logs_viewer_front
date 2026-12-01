@@ -3,11 +3,13 @@ import { FiRefreshCw, FiSearch } from 'react-icons/fi'
 import { LambdaLogGroup } from '@/domain/entities/lambda-log-group'
 import { Project } from '@/domain/entities/project'
 import { LOG_LEVEL } from '@/utils/enums/log-level'
+import { ENVIRONMENT } from '@/utils/enums/environment'
 import { cn } from '../utils/cn'
 import { TIME_RANGE_PRESETS, TimeRangeFilter } from '../utils/time-range'
 import { SelectField } from './select-field'
 
 export type LogFilters = {
+  environment: ENVIRONMENT
   projectId: string
   logGroupName: string
   timeRange: TimeRangeFilter
@@ -64,7 +66,24 @@ export function FiltersBar({
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+        <SelectField
+          label="Ambiente"
+          value={filters.environment}
+          onChange={(event) =>
+            // projetos e Lambdas mudam de uma conta para outra: recomeça a seleção
+            update({
+              environment: event.target.value as ENVIRONMENT,
+              projectId: '',
+              logGroupName: ''
+            })
+          }
+        >
+          <option value={ENVIRONMENT.DEV}>DEV</option>
+          <option value={ENVIRONMENT.HML}>HML</option>
+          <option value={ENVIRONMENT.PRD}>PRD</option>
+        </SelectField>
+
         <SelectField
           label="Projeto"
           value={filters.projectId}

@@ -8,6 +8,10 @@ export class GetLogsUseCase {
   constructor(private readonly logRepository: LogRepositoryInterface) {}
 
   async execute(params: GetLogsParams): Promise<LogsPage> {
+    if (!params.environment) {
+      throw new Error('environment is required')
+    }
+
     if (!params.logGroupName && !params.projectId) {
       throw new Error('logGroupName or projectId is required')
     }

@@ -2,7 +2,7 @@ name: ReactJS CI
 
 on:
   push:
-    branches: [prod, homolog, dev]
+    branches: [prod]
   pull_request:
     types: [opened, synchronize]
 jobs:

@@ -2,8 +2,10 @@ import { LambdaLogGroup } from '../entities/lambda-log-group'
 import { LogEvent } from '../entities/log-event'
 import { Project } from '../entities/project'
 import { LOG_LEVEL } from '@/utils/enums/log-level'
+import { ENVIRONMENT } from '@/utils/enums/environment'
 
 export type GetLogsParams = {
+  environment: ENVIRONMENT
   // uma Lambda específica...
   logGroupName?: string
   // ...ou todas as Lambdas de um projeto
@@ -23,7 +25,10 @@ export type LogsPage = {
 }
 
 export interface LogRepositoryInterface {
-  getProjects(): Promise<Project[]>
-  getProjectLambdas(projectId: string): Promise<LambdaLogGroup[]>
+  getProjects(environment: ENVIRONMENT): Promise<Project[]>
+  getProjectLambdas(
+    projectId: string,
+    environment: ENVIRONMENT
+  ): Promise<LambdaLogGroup[]>
   getLogs(params: GetLogsParams): Promise<LogsPage>
 }

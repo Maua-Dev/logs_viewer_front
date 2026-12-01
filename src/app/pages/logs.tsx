@@ -6,11 +6,13 @@ import { useDebouncedValue } from '../hooks/use-debounced-value'
 import { useLogs } from '../hooks/use-logs'
 import { useProjectLambdas } from '../hooks/use-project-lambdas'
 import { useProjects } from '../hooks/use-projects'
+import { ENVIRONMENT } from '@/utils/enums/environment'
 import { DEFAULT_TIME_RANGE, resolveTimeRange } from '../utils/time-range'
 
 const LIVE_INTERVAL_MS = 10_000
 
 const INITIAL_FILTERS: LogFilters = {
+  environment: ENVIRONMENT.PRD,
   projectId: '',
   logGroupName: '',
   timeRange: DEFAULT_TIME_RANGE,
@@ -40,8 +42,8 @@ export function Logs() {
   const [refreshedAt, setRefreshedAt] = useState(() => Date.now())
   const debouncedSearch = useDebouncedValue(filters.search.trim())
 
-  const projects = useProjects()
-  const lambdas = useProjectLambdas(filters.projectId)
+  const projects = useProjects(filters.environment)
+  const lambdas = useProjectLambdas(filters.environment, filters.projectId)
 
   const range = useMemo(
     () => resolveTimeRange(filters.timeRange, refreshedAt),
@@ -49,6 +51,7 @@ export function Logs() {
   )
 
   const logs = useLogs({
+    environment: filters.environment,
     projectId: filters.projectId,
     logGroupName: filters.logGroupName,
     range,
