@@ -1,5 +1,9 @@
-import { expect, it, describe } from 'vitest'
+import { webcrypto } from 'node:crypto'
+import { expect, it, describe, vi } from 'vitest'
 import { createCodeChallenge, randomString } from '@/app/auth/pkce'
+
+// Node 18 (usado no CI) não expõe `crypto` global como o navegador
+vi.stubGlobal('crypto', webcrypto)
 
 describe('pkce', () => {
   it('should create the S256 challenge from the RFC 7636 example', async () => {
