@@ -6,6 +6,22 @@ body {
   @apply bg-slate-950 font-poppins text-slate-200 antialiased;
 }
 
+/* logo da Dev. Community como marca d'água de fundo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url('../assets/logo_dev_white.png') no-repeat center 60% / min(70vmin, 560px);
+  opacity: 0.045;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
 /* scrollbars discretas para a tabela */
 * {
   scrollbar-width: thin;

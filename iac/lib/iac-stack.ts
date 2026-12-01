@@ -2,7 +2,7 @@ import * as cdk from 'aws-cdk-lib'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
 // import * as origins from 'aws-cdk-lib/aws-cloudfront-origins'
-import { Certificate } from 'aws-cdk-lib/aws-certificatemanager'
+import * as acm from 'aws-cdk-lib/aws-certificatemanager'
 import * as iam from 'aws-cdk-lib/aws-iam'
 import * as route53 from 'aws-cdk-lib/aws-route53'
 import * as route53Targets from 'aws-cdk-lib/aws-route53-targets'
@@ -14,8 +14,9 @@ export class IacStack extends cdk.Stack {
     super(scope, id, props)
 
     const stage = process.env.STAGE || 'dev'
-    const acmCertificateArn = process.env.ACM_CERTIFICATE_ARN || ''
     const alternativeDomainName = process.env.ALTERNATIVE_DOMAIN_NAME || ''
+    const hostedZoneId = process.env.HOSTED_ZONE_ID || ''
+    const hostedZoneName = process.env.HOSTED_ZONE_NAME || ''
 
     const s3Bucket = new s3.Bucket(this, 'LogsViewerFrontBucket' + stage, {
       versioned: true,
@@ -34,15 +35,6 @@ export class IacStack extends cdk.Stack {
       }
     })
 
-    if (
-      (stage === 'dev' || stage === 'homolog' || stage === 'prod') &&
-      !acmCertificateArn
-    ) {
-      throw new Error(
-        `ACM_CERTIFICATE_ARN é obrigatório para o stage: ${stage}`
-      )
-    }
-
     // Permite múltiplos domínios alternativos separados por vírgula
     let domainNames: string[] = []
     if (alternativeDomainName) {
@@ -52,22 +44,42 @@ export class IacStack extends cdk.Stack {
         .filter(Boolean)
     }
 
-    const hostedZoneId = process.env.HOSTED_ZONE_ID || ''
-    const hostedZoneName = process.env.HOSTED_ZONE_NAME || ''
+    const isDeployStage =
+      stage === 'dev' || stage === 'homolog' || stage === 'prod'
+
+    if (isDeployStage && (domainNames.length === 0 || !hostedZoneId || !hostedZoneName)) {
+      throw new Error(
+        `DOMAIN_NAME, HOSTED_ZONE_ID e HOSTED_ZONE_NAME são obrigatórios para o stage: ${stage}`
+      )
+    }
+
+    const hostedZone =
+      hostedZoneId && hostedZoneName
+        ? route53.HostedZone.fromHostedZoneAttributes(this, 'HostedZone', {
+            hostedZoneId: hostedZoneId,
+            zoneName: hostedZoneName
+          })
+        : undefined
 
     let viewerCertificate =
       cloudfront.ViewerCertificate.fromCloudFrontDefaultCertificate()
 
-    if (stage === 'dev' || stage === 'homolog' || stage === 'prod') {
+    if (isDeployStage && hostedZone) {
+      // certificado do CloudFront precisa estar em us-east-1 (região do deploy); validação por DNS na hosted zone
+      const certificate = new acm.Certificate(
+        this,
+        'LogsViewerFrontCertificate-' + stage,
+        {
+          domainName: domainNames[0],
+          subjectAlternativeNames: domainNames.slice(1),
+          validation: acm.CertificateValidation.fromDns(hostedZone)
+        }
+      )
       viewerCertificate = cloudfront.ViewerCertificate.fromAcmCertificate(
-        Certificate.fromCertificateArn(
-          this,
-          'LogsViewerFrontCertificate-' + stage,
-          acmCertificateArn
-        ),
+        certificate,
         {
           securityPolicy: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
-          aliases: domainNames.length > 0 ? domainNames : undefined
+          aliases: domainNames
         }
       )
     }
@@ -127,16 +139,7 @@ export class IacStack extends cdk.Stack {
       })
     )
 
-    if (domainNames.length > 0 && hostedZoneId && hostedZoneName) {
-      const hostedZone = route53.HostedZone.fromHostedZoneAttributes(
-        this,
-        'HostedZone',
-        {
-          hostedZoneId: hostedZoneId,
-          zoneName: hostedZoneName
-        }
-      )
-
+    if (domainNames.length > 0 && hostedZone) {
       // Criar um registro para cada domain name alternativo
       domainNames.forEach((domain, index) => {
         new route53.ARecord(this, `CloudFrontARecord-${stage}-${index}`, {

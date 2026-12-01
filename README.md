@@ -1,6 +1,6 @@
-# logs_viewer_front 📜🖥️
+# DevWatch (logs_viewer_front) 📜🖥️
 
-Interface para **ver os logs das Lambdas da Dev. Community** (CloudWatch), consumindo a [`logs_viewer_api`](https://github.com/Maua-Dev/logs_viewer_api).
+**DevWatch** é a interface para **ver os logs das Lambdas da Dev. Community** (CloudWatch), consumindo a [`logs_viewer_api`](https://github.com/Maua-Dev/logs_viewer_api).
 
 1. Escolha o **projeto** (ex: Reservation).
 2. Escolha a **Lambda** (módulo/rota), agrupadas por repositório (`reservation_api · back`, `reservation_front · front`…) — ou "Todas as Lambdas do projeto".

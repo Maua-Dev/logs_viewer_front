@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import background from '../assets/background_login.png'
+import logoDev from '../assets/logo_dev.png'
 import { finishLogin, hasSession, startLogin } from '../auth/cognito-auth'
 
 export function Login() {
@@ -36,25 +38,35 @@ export function Login() {
   }
 
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 text-center">
-      <img src="/logs.svg" alt="" className="size-14" />
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-100">
-          Logs das aplicações
+    <main className="relative flex min-h-[calc(100vh-57px)] items-center justify-center overflow-hidden bg-white px-4">
+      <img
+        src={background}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6 rounded-xl bg-white/95 px-8 py-10 text-center shadow-[1px_1px_0px_9px_rgba(176,173,173,0.55)]">
+        <img src={logoDev} alt="Dev. Community" className="h-16" />
+        <h2 className="font-brand text-5xl font-bold leading-none tracking-tight text-slate-900">
+          Dev
+          <span className="bg-gradient-to-r from-blue-primary to-red-600 bg-clip-text text-transparent">
+            Watch
+          </span>
         </h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Entre com sua conta da Dev. Community para ver os logs do CloudWatch.
+        <p className="text-sm text-slate-600">
+          Os logs das aplicações da Dev. Community num só lugar. Entre com a sua
+          conta para continuar.
         </p>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={() => startLogin()}
+          className="w-full rounded-md bg-blue-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-secondary disabled:opacity-50"
+        >
+          {isLoading ? 'Entrando…' : 'Entrar'}
+        </button>
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <button
-        type="button"
-        disabled={isLoading}
-        onClick={() => startLogin()}
-        className="rounded-md bg-blue-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-secondary disabled:opacity-50"
-      >
-        {isLoading ? 'Entrando…' : 'Entrar'}
-      </button>
     </main>
   )
 }
